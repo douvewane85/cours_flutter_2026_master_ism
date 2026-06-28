@@ -16,11 +16,21 @@ Une fonction est définie par sa signature (type de retour, nom, paramètres) et
 int additionner(int a, int b) {
   return a + b;
 }
+
+void main() {
+  int resultat = additionner(5, 7);
+  print("Somme : $resultat");
+}
 ```
 
 #### Exemple 2 : Formatage de texte (Syntaxe fléchée)
 ```dart
 String formaterMessage(String code, String texte) => "[$code] : $texte";
+
+void main() {
+  String alerte = formaterMessage("WARN", "Le solde est bas");
+  print(alerte);
+}
 ```
 
 ---
@@ -33,14 +43,23 @@ Par défaut, en Dart, les paramètres positionnels d'une fonction sont requis. P
 double calculerSurfaceRectangle(double longueur, double largeur) {
   return longueur * largeur; // Les deux arguments doivent obligatoirement être fournis
 }
+
+void main() {
+  double surface = calculerSurfaceRectangle(10.0, 5.0);
+  print("Surface : $surface m²");
+}
 ```
 
 #### Exemple 2 : Paramètres obligatoires nommés
 ```dart
 void authentifierClient({required String identifiant, required String codeSecret}) {
-  print("Tentative de connexion pour $identifiant...");
+  print("Tentative de connexion pour $identifiant avec le code $codeSecret...");
 }
-// Appel : authentifierClient(identifiant: "Alice", codeSecret: "1234");
+
+void main() {
+  // L'appel oblige à expliciter le nom des arguments
+  authentifierClient(identifiant: "Alice", codeSecret: "1234");
+}
 ```
 
 ---
@@ -62,7 +81,11 @@ String saluerClient(String prenom, [String? nomFamille]) {
   }
   return "Bonjour $prenom";
 }
-// Appel : saluerClient("John") ou saluerClient("John", "Doe")
+
+void main() {
+  print(saluerClient("John")); // Sans paramètre optionnel
+  print(saluerClient("John", "Doe")); // Avec paramètre optionnel
+}
 ```
 
 #### Exemple 2 : Paramètres nommés avec valeurs par défaut (avec `{}`)
@@ -70,7 +93,11 @@ String saluerClient(String prenom, [String? nomFamille]) {
 void configurerFenetre({double largeur = 800.0, double hauteur = 600.0, String titre = "DAB"}) {
   print("Fenêtre '$titre' créée en $largeur x $hauteur");
 }
-// Appel : configurerFenetre(titre: "Mon Application", hauteur: 450.0);
+
+void main() {
+  // On ne modifie que la hauteur et le titre, la largeur reste à 800.0
+  configurerFenetre(titre: "Mon Application", hauteur: 450.0);
+}
 ```
 
 ---
@@ -92,8 +119,8 @@ void main() {
 #### Exemple 2 : Stockage d'une fonction anonyme dans une variable
 ```dart
 void main() {
-  var triple = (int n) => n * 3; // Fonction anonyme stockée
-  print(triple(5)); // 15
+  var triple = (int n) => n * 3; // Fonction anonyme stockée dans une variable
+  print(triple(5)); // Affiche 15
 }
 ```
 
@@ -186,7 +213,7 @@ void main() {
   // where : ne garder que les notes supérieures à 10
   var admis = notes.where((n) => n >= 10).toList(); // [12, 15, 20]
   
-  print(admis);
+  print("Admis : $admis");
 }
 ```
 
@@ -227,7 +254,7 @@ void main() {
 
   // Intersection (qui est inscrit ET présent ?)
   var presentsInscrits = inscrits.intersection(presents); // {"Bob", "Charlie"}
-  print(presentsInscrits);
+  print("Présents inscrits : $presentsInscrits");
 }
 ```
 
@@ -278,6 +305,19 @@ void main() {
 
   // Suppression
   soldes.remove("Bob");
+}
+```
+
+---
+
+### Spread Operator (`...`)
+Permet de fusionner des collections simplement.
+
+```dart
+void main() {
+  var listeA = [1, 2];
+  var listeB = [0, ...listeA, 3]; // [0, 1, 2, 3]
+  print(listeB);
 }
 ```
 
@@ -341,3 +381,27 @@ void main() {
 ## 🏆 Exercice Résumé
 **Gestionnaire de Panier d'Achat**
 Écrivez un programme qui stocke des articles sous forme de `List<Map<String, dynamic>>` et calcule le total TTC en appliquant une taxe par défaut de 18% sur le total.
+
+```dart
+List<Map<String, dynamic>> panier = [];
+
+void ajouterArticle({required String nom, required double prix}) {
+  panier.add({'nom': nom, 'prix': prix});
+}
+
+double calculerTotal({double tva = 0.18}) {
+  double totalHorsTaxe = 0.0;
+  for (var article in panier) {
+    totalHorsTaxe += article['prix'] as double;
+  }
+  return totalHorsTaxe * (1 + tva);
+}
+
+void main() {
+  ajouterArticle(nom: 'Livre Dart', prix: 29.99);
+  ajouterArticle(nom: 'Souris sans fil', prix: 15.50);
+  
+  double total = calculerTotal();
+  print('Total TTC du panier : ${total.toStringAsFixed(2)} CFA');
+}
+```
